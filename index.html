@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Prem Kamban — Career & Wealth Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0D1117;--bg2:#161B22;--bg3:#1C2330;--bg4:#21262D;
+  --teal:#00D4AA;--teal2:#00B894;--teal3:rgba(0,212,170,0.12);
+  --blue:#58A6FF;--purple:#BC8CFF;--amber:#F0A500;--red:#F85149;
+  --text:#E6EDF3;--text2:#8B949E;--text3:#484F58;
+  --border:#30363D;--border2:#21262D;
+  --mono:'JetBrains Mono',monospace;
+  --sans:'Inter',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;min-height:100vh}
+/* HEADER */
+.header{background:var(--bg2);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.header-left{display:flex;align-items:center;gap:12px}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--blue));display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;color:#0D1117}
+.header-name{font-weight:600;font-size:15px}
+.header-sub{font-size:11px;color:var(--text2)}
+.header-stats{display:flex;gap:20px}
+.hstat{text-align:right}
+.hstat-val{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--teal)}
+.hstat-lbl{font-size:10px;color:var(--text2)}
+/* TABS */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);background:var(--bg2);padding:0 24px}
+.tab{padding:12px 20px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;user-select:none}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal)}
+/* CONTENT */
+.content{padding:24px;max-width:1100px;margin:0 auto}
+.panel{display:none}
+.panel.active{display:block}
+/* CAREER TAB */
+.career-grid{display:grid;grid-template-columns:1fr 340px;gap:24px}
+@media(max-width:860px){.career-grid{grid-template-columns:1fr}}
+.section-title{font-size:11px;font-weight:500;color:var(--text2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+/* TIMELINE */
+.timeline{position:relative;padding-left:28px}
+.timeline::before{content:'';position:absolute;left:8px;top:6px;bottom:0;width:1px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:0}
+.tl-dot{position:absolute;left:-24px;top:14px;width:10px;height:10px;border-radius:50%;border:2px solid var(--border)}
+.tl-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:12px;transition:border-color .2s}
+.tl-card:hover{border-color:var(--teal)}
+.tl-year{font-size:10px;color:var(--text3);font-family:var(--mono);margin-bottom:4px}
+.tl-title{font-size:13px;font-weight:600;margin-bottom:2px}
+.tl-sub{font-size:11px;color:var(--text2);margin-bottom:8px}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:10px;padding:2px 7px;border-radius:4px;font-family:var(--mono);font-weight:500}
+.tag-teal{background:rgba(0,212,170,.12);color:var(--teal)}
+.tag-blue{background:rgba(88,166,255,.12);color:var(--blue)}
+.tag-purple{background:rgba(188,140,255,.12);color:var(--purple)}
+.tag-amber{background:rgba(240,165,0,.12);color:var(--amber)}
+.tag-red{background:rgba(248,81,73,.12);color:var(--red)}
+/* CERT PATH */
+.cert-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:8px;display:flex;gap:12px;align-items:flex-start;transition:border-color .2s}
+.cert-card:hover{border-color:var(--blue)}
+.cert-num{width:28px;height:28px;min-width:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.cert-body .cert-title{font-size:12px;font-weight:600;margin-bottom:2px}
+.cert-body .cert-meta{font-size:10px;color:var(--text2)}
+.cert-body .cert-time{font-size:10px;margin-top:4px}
+/* SKILLS RADAR */
+.skill-bar-wrap{margin-bottom:8px}
+.skill-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.skill-name{font-size:11px;width:140px;min-width:100px;color:var(--text2)}
+.skill-track{flex:1;height:4px;background:var(--border);border-radius:4px;overflow:hidden}
+.skill-fill{height:4px;border-radius:4px;transition:width 1s ease}
+.skill-pct{font-family:var(--mono);font-size:10px;color:var(--text2);width:28px;text-align:right}
+/* PROJECTS */
+.proj-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:8px;transition:border-color .2s}
+.proj-card:hover{border-color:var(--purple)}
+.proj-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
+.proj-title{font-size:12px;font-weight:600}
+.proj-phase{font-size:9px;padding:2px 6px;border-radius:3px;font-family:var(--mono)}
+.proj-desc{font-size:11px;color:var(--text2);line-height:1.5;margin-bottom:6px}
+/* INVESTMENT TAB */
+.inv-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:720px){.inv-grid{grid-template-columns:1fr}}
+.inv-full{grid-column:1/-1}
+/* INPUTS */
+.input-group{margin-bottom:14px}
+.input-label{font-size:11px;color:var(--text2);margin-bottom:5px;display:block}
+.input-row{display:flex;align-items:center;gap:8px}
+.inp{background:var(--bg4);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--mono);font-size:13px;padding:7px 10px;width:100%;outline:none;transition:border-color .2s}
+.inp:focus{border-color:var(--teal)}
+.inp-prefix{font-family:var(--mono);font-size:12px;color:var(--text2);white-space:nowrap}
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:16px}
+.card-title{font-size:11px;font-weight:500;color:var(--text2);letter-spacing:.05em;text-transform:uppercase;margin-bottom:12px}
+/* METRICS */
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:20px}
+.metric{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+.metric-lbl{font-size:10px;color:var(--text2);margin-bottom:4px}
+.metric-val{font-family:var(--mono);font-size:17px;font-weight:500}
+.metric-sub{font-size:9px;color:var(--text3);margin-top:2px}
+/* ALLOCATION TABLE */
+.alloc-table{width:100%;border-collapse:collapse;font-size:12px}
+.alloc-table th{font-size:10px;color:var(--text2);font-weight:500;text-align:left;padding:5px 8px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.04em}
+.alloc-table td{padding:7px 8px;border-bottom:1px solid var(--border2);vertical-align:middle}
+.alloc-table tr:last-child td{border-bottom:none}
+.bar-mini{height:4px;border-radius:4px}
+/* TOGGLE */
+.toggle-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tog{padding:5px 12px;border:1px solid var(--border);border-radius:5px;font-size:11px;cursor:pointer;background:transparent;color:var(--text2);transition:all .15s}
+.tog:hover{border-color:var(--text2);color:var(--text)}
+.tog.active{border-color:var(--teal);color:var(--teal);background:var(--teal3)}
+/* CHART */
+.chart-wrap{position:relative;width:100%;height:260px}
+/* SLIDER */
+.slider-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.slider-lbl{font-size:11px;color:var(--text2);width:140px}
+input[type=range]{flex:1;accent-color:var(--teal)}
+.slider-val{font-family:var(--mono);font-size:12px;color:var(--teal);width:45px;text-align:right}
+/* INHAND BREAKDOWN */
+.inhand-flow{display:flex;flex-direction:column;gap:6px}
+.flow-row{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:6px;font-size:12px}
+.flow-label{color:var(--text2)}
+.flow-val{font-family:var(--mono);font-weight:500}
+.flow-income{background:rgba(0,212,170,.07);border:1px solid rgba(0,212,170,.2)}
+.flow-expense{background:rgba(248,81,73,.07);border:1px solid rgba(248,81,73,.15)}
+.flow-sip{background:rgba(88,166,255,.07);border:1px solid rgba(88,166,255,.2)}
+.flow-savings{background:rgba(188,140,255,.07);border:1px solid rgba(188,140,255,.2)}
+.flow-surplus{background:rgba(240,165,0,.07);border:1px solid rgba(240,165,0,.2)}
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.phase-badge{font-size:9px;padding:1px 6px;border-radius:3px;font-family:var(--mono);font-weight:500}
+.badge-now{background:rgba(0,212,170,.15);color:var(--teal)}
+.badge-next{background:rgba(88,166,255,.12);color:var(--blue)}
+.badge-future{background:rgba(188,140,255,.1);color:var(--purple)}
+.divider{height:1px;background:var(--border);margin:20px 0}
+.info-note{background:rgba(240,165,0,.07);border:1px solid rgba(240,165,0,.18);border-radius:6px;padding:10px 14px;font-size:11px;color:#c9a234;line-height:1.6;margin-bottom:16px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="avatar">PK</div>
+    <div>
+      <div class="header-name">Prem Kamban</div>
+      <div class="header-sub">Staff Software Engineer · GE Vernova · Age 31</div>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="hstat">
+      <div class="hstat-val">₹40 L</div>
+      <div class="hstat-lbl">Current CTC</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-val" id="hdr-corpus">₹19.2 L</div>
+      <div class="hstat-lbl">Current corpus</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-val">2046</div>
+      <div class="hstat-lbl">FIRE target</div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('career')">🚀 Career & Skills</div>
+  <div class="tab" onclick="switchTab('investment')">💰 Investment Dashboard</div>
+</div>
+
+<!-- ═══════════════ CAREER TAB ═══════════════ -->
+<div id="panel-career" class="panel active">
+<div class="content">
+  <div class="career-grid">
+    <!-- LEFT: Timeline -->
+    <div>
+      <div class="section-title">Skills & Certification Roadmap</div>
+      <div class="timeline">
+
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--teal);border-color:var(--teal)"></div>
+          <div class="tl-card">
+            <div class="tl-year">2026 Q3 · NOW <span class="phase-badge badge-now">Active</span></div>
+            <div class="tl-title">Foundation: AI Practitioner + GenAI tooling</div>
+            <div class="tl-sub">2–3 weeks · AWS AIF-C01 + daily AI tooling habits</div>
+            <div class="tags">
+              <span class="tag tag-teal">AWS AI Practitioner</span>
+              <span class="tag tag-blue">GitHub Copilot</span>
+              <span class="tag tag-blue">Cursor IDE</span>
+              <span class="tag tag-teal">Prompt Engineering</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--blue);border-color:var(--blue)"></div>
+          <div class="tl-card">
+            <div class="tl-year">2026 Q3–Q4 · Aug–Oct <span class="phase-badge badge-next">Next</span></div>
+            <div class="tl-title">ML Engineer Associate + first RAG project</div>
+            <div class="tl-sub">6–8 weeks · AWS MLA-C01 + LangChain + hands-on SageMaker</div>
+            <div class="tags">
+              <span class="tag tag-blue">AWS ML Engineer Assoc.</span>
+              <span class="tag tag-teal">LangChain</span>
+              <span class="tag tag-teal">Vector DBs</span>
+              <span class="tag tag-purple">SageMaker</span>
+              <span class="tag tag-blue">Python APIs</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--purple);border-color:var(--purple)"></div>
+          <div class="tl-card">
+            <div class="tl-year">2026 Q4–2027 Q1 · Nov–Feb <span class="phase-badge badge-next">Next</span></div>
+            <div class="tl-title">GenAI Developer Professional — your market moat</div>
+            <div class="tl-sub">10–12 weeks · AWS AIP-C01 (launched Nov 2025, very few hold this)</div>
+            <div class="tags">
+              <span class="tag tag-purple">AWS GenAI Dev Pro</span>
+              <span class="tag tag-teal">Amazon Bedrock</span>
+              <span class="tag tag-teal">RAG Pipelines</span>
+              <span class="tag tag-blue">Bedrock Agents</span>
+              <span class="tag tag-amber">Vector Stores</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--amber);border-color:var(--amber)"></div>
+          <div class="tl-card">
+            <div class="tl-year">2027 · Full year <span class="phase-badge badge-future">Future</span></div>
+            <div class="tl-title">Full-stack AI engineer — scale + switch</div>
+            <div class="tl-sub">System design mastery + AWS SAA-C03 + market positioning</div>
+            <div class="tags">
+              <span class="tag tag-amber">AWS Solutions Architect</span>
+              <span class="tag tag-blue">System Design</span>
+              <span class="tag tag-blue">Docker + K8s</span>
+              <span class="tag tag-purple">Next.js 14+</span>
+              <span class="tag tag-teal">Vercel AI SDK</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--red);border-color:var(--red)"></div>
+          <div class="tl-card">
+            <div class="tl-year">2028–2030 <span class="phase-badge badge-future">Future</span></div>
+            <div class="tl-title">Principal / Staff Architect track</div>
+            <div class="tl-sub">₹80L–1.2Cr range · Deep AI infra + org-level tech leadership</div>
+            <div class="tags">
+              <span class="tag tag-red">Principal Engineer</span>
+              <span class="tag tag-amber">Tech Leadership</span>
+              <span class="tag tag-purple">MLOps</span>
+              <span class="tag tag-blue">Multi-modal AI</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-title">GenAI Side Projects</div>
+
+      <div class="proj-card">
+        <div class="proj-head">
+          <div class="proj-title">📄 Personal Knowledge RAG</div>
+          <span class="phase-badge badge-now" style="background:rgba(0,212,170,.15);color:var(--teal)">Build now</span>
+        </div>
+        <div class="proj-desc">Upload your own notes/PDFs, chat with them via Bedrock + pgvector. Combine React frontend (your strength) with LangChain backend. Perfect LinkedIn portfolio piece.</div>
+        <div class="tags">
+          <span class="tag tag-teal">React</span><span class="tag tag-teal">LangChain</span><span class="tag tag-blue">pgvector</span><span class="tag tag-purple">Bedrock Claude</span><span class="tag tag-blue">Node.js</span>
+        </div>
+      </div>
+
+      <div class="proj-card">
+        <div class="proj-head">
+          <div class="proj-title">🤖 AI Code Review Bot</div>
+          <span class="phase-badge badge-next">Q4 2026</span>
+        </div>
+        <div class="proj-desc">GitHub webhook → LLM reviews PRs and posts comments. Demonstrates Bedrock Agents + real engineering utility. Can use at GE Vernova internally — instant credibility.</div>
+        <div class="tags">
+          <span class="tag tag-blue">GitHub Actions</span><span class="tag tag-purple">Bedrock Agents</span><span class="tag tag-amber">Lambda</span><span class="tag tag-teal">TypeScript</span>
+        </div>
+      </div>
+
+      <div class="proj-card">
+        <div class="proj-head">
+          <div class="proj-title">📊 Finance AI Dashboard</div>
+          <span class="phase-badge" style="background:rgba(188,140,255,.1);color:var(--purple)">Q1 2027</span>
+        </div>
+        <div class="proj-desc">AI assistant that reads your portfolio, explains performance, answers questions in natural language. Use your own financial data. Combines FIRE passion + AI skills = viral LinkedIn content.</div>
+        <div class="tags">
+          <span class="tag tag-purple">GenAI</span><span class="tag tag-teal">React</span><span class="tag tag-blue">Chart.js</span><span class="tag tag-amber">Streaming APIs</span>
+        </div>
+      </div>
+
+      <div class="proj-card">
+        <div class="proj-head">
+          <div class="proj-title">🏭 GE Vernova Internal AI Tool</div>
+          <span class="phase-badge" style="background:rgba(188,140,255,.1);color:var(--purple)">2027</span>
+        </div>
+        <div class="proj-desc">Identify a manual process at GEV (report generation, incident summarisation, log analysis). Build internal AI tool. Shows business impact + enterprise AI engineering chops for principal-level interviews.</div>
+        <div class="tags">
+          <span class="tag tag-red">Enterprise AI</span><span class="tag tag-amber">AWS</span><span class="tag tag-blue">Full Stack</span><span class="tag tag-purple">Bedrock</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Skills + Certs -->
+    <div>
+      <div class="section-title">Current Skill Strength</div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="skill-bar-wrap" id="skill-bars"></div>
+      </div>
+
+      <div class="section-title">Salary Trajectory</div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="chart-wrap" style="height:200px"><canvas id="salaryChart"></canvas></div>
+      </div>
+
+      <div class="section-title">Certification Path</div>
+
+      <div class="cert-card">
+        <div class="cert-num" style="background:rgba(0,212,170,.15);color:var(--teal)">1</div>
+        <div class="cert-body">
+          <div class="cert-title">AWS AI Practitioner (AIF-C01)</div>
+          <div class="cert-meta">Foundational · 2–3 weeks · ₹8,000</div>
+          <div class="cert-time" style="color:var(--teal)">⏱ Jun–Jul 2026</div>
+        </div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-num" style="background:rgba(88,166,255,.12);color:var(--blue)">2</div>
+        <div class="cert-body">
+          <div class="cert-title">AWS ML Engineer – Associate (MLA-C01)</div>
+          <div class="cert-meta">Hands-on SageMaker · 6–8 weeks · ₹13,000</div>
+          <div class="cert-time" style="color:var(--blue)">⏱ Aug–Oct 2026</div>
+        </div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-num" style="background:rgba(188,140,255,.12);color:var(--purple)">3</div>
+        <div class="cert-body">
+          <div class="cert-title">AWS GenAI Developer Pro (AIP-C01) ⭐</div>
+          <div class="cert-meta">Bedrock + RAG · Launched Nov 2025 · ₹20,000</div>
+          <div class="cert-time" style="color:var(--purple)">⏱ Nov 2026–Feb 2027</div>
+        </div>
+      </div>
+      <div class="cert-card">
+        <div class="cert-num" style="background:rgba(240,165,0,.1);color:var(--amber)">4</div>
+        <div class="cert-body">
+          <div class="cert-title">AWS Solutions Architect – Associate</div>
+          <div class="cert-meta">Architecture + cloud · Complements GEV infra role</div>
+          <div class="cert-time" style="color:var(--amber)">⏱ 2027</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-title">LinkedIn Quick Wins</div>
+      <div class="card">
+        <div style="font-size:11px;color:var(--text2);line-height:1.9">
+          <div>✦ <span style="color:var(--text)">Headline:</span> "Staff SE | React + GenAI | GE Vernova | AWS AI"</div>
+          <div>✦ <span style="color:var(--text)">Post 2×/week</span> — "What I built with AI this week"</div>
+          <div>✦ <span style="color:var(--text)">Pin GitHub</span> RAG project in Featured section</div>
+          <div>✦ <span style="color:var(--text)">Add skills:</span> GenAI, Bedrock, LangChain, RAG, Prompt Eng.</div>
+          <div>✦ <span style="color:var(--text)">Connect 5</span> ML engineers/week — comment first</div>
+          <div>✦ <span style="color:var(--text)">Target:</span> 2,000 followers by mid 2027</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════ INVESTMENT TAB ═══════════════ -->
+<div id="panel-investment" class="panel">
+<div class="content">
+
+  <div class="info-note">
+    ⚡ All values are editable. Adjust your in-hand, expenses, SIP, and step-up % — projections update in real time.
+  </div>
+
+  <!-- INPUTS ROW -->
+  <div class="inv-grid" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-title">Monthly cash flow</div>
+      <div class="input-group">
+        <label class="input-label">Monthly in-hand (₹)</label>
+        <div class="input-row"><span class="inp-prefix">₹</span><input class="inp" type="number" id="inp-inhand" value="230000" onchange="recalc()"/></div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Monthly expenses (₹)</label>
+        <div class="input-row"><span class="inp-prefix">₹</span><input class="inp" type="number" id="inp-expense" value="70000" onchange="recalc()"/></div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Monthly SIP (₹)</label>
+        <div class="input-row"><span class="inp-prefix">₹</span><input class="inp" type="number" id="inp-sip" value="50000" onchange="recalc()"/></div>
+      </div>
+      <div class="input-group" style="margin-bottom:0">
+        <label class="input-label">Annual SIP step-up (%)</label>
+        <div class="input-row"><input class="inp" type="number" id="inp-stepup" value="15" min="0" max="50" onchange="recalc()"/><span class="inp-prefix">%</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Assumptions</div>
+      <div class="slider-row">
+        <span class="slider-lbl">Inflation rate</span>
+        <input type="range" id="sl-inflation" min="4" max="8" step="0.5" value="6" oninput="updSlider(this,'lbl-inflation','%');recalc()"/>
+        <span class="slider-val" id="lbl-inflation">6%</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-lbl">Index fund CAGR</span>
+        <input type="range" id="sl-index" min="10" max="16" step="0.5" value="12" oninput="updSlider(this,'lbl-index','%');recalc()"/>
+        <span class="slider-val" id="lbl-index">12%</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-lbl">Indian stocks CAGR</span>
+        <input type="range" id="sl-indian" min="10" max="18" step="0.5" value="13" oninput="updSlider(this,'lbl-indian','%');recalc()"/>
+        <span class="slider-val" id="lbl-indian">13%</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-lbl">US stocks CAGR</span>
+        <input type="range" id="sl-us" min="8" max="14" step="0.5" value="12" oninput="updSlider(this,'lbl-us','%');recalc()"/>
+        <span class="slider-val" id="lbl-us">12%</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-lbl">EPF rate</span>
+        <input type="range" id="sl-epf" min="7" max="9" step="0.05" value="8.15" oninput="updSlider(this,'lbl-epf','%');recalc()"/>
+        <span class="slider-val" id="lbl-epf">8.2%</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-lbl">Gold (SGB) CAGR</span>
+        <input type="range" id="sl-gold" min="5" max="10" step="0.5" value="7.5" oninput="updSlider(this,'lbl-gold','%');recalc()"/>
+        <span class="slider-val" id="lbl-gold">7.5%</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-lbl">Projection years</span>
+        <input type="range" id="sl-years" min="10" max="25" step="1" value="20" oninput="updSlider(this,'lbl-years',' yr');recalc()"/>
+        <span class="slider-val" id="lbl-years">20 yr</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- INHAND BREAKDOWN -->
+  <div class="inv-grid" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-title">Monthly cash flow breakdown</div>
+      <div class="inhand-flow" id="cashflow-display"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">SIP allocation (₹50k base)</div>
+      <table class="alloc-table" id="sip-alloc-table">
+        <thead><tr><th>Instrument</th><th>Amount</th><th>%</th><th></th></tr></thead>
+        <tbody id="sip-alloc-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- EXISTING HOLDINGS -->
+  <div style="margin-bottom:20px">
+    <div class="section-title">Current Holdings</div>
+    <div class="inv-grid">
+      <div class="card">
+        <div class="card-title">Portfolio breakdown</div>
+        <table class="alloc-table" id="holdings-table">
+          <thead><tr><th>Asset</th><th>Current value</th><th>CAGR</th><th>20yr projected</th></tr></thead>
+          <tbody id="holdings-body"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">Corpus growth (existing holdings only)</div>
+        <div class="chart-wrap" style="height:200px"><canvas id="holdingsChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- METRICS -->
+  <div class="section-title">Projected corpus summary</div>
+  <div class="metric-grid" id="metrics-display"></div>
+
+  <!-- TOGGLE VIEW -->
+  <div class="toggle-row">
+    <button class="tog active" onclick="setView('both')">Including existing</button>
+    <button class="tog" onclick="setView('sip')">SIP only</button>
+    <button class="tog" onclick="setView('existing')">Existing only</button>
+  </div>
+
+  <!-- MAIN CHART -->
+  <div class="card">
+    <div class="card-title">Portfolio projection</div>
+    <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:12px;font-size:11px;color:var(--text2)" id="chart-legend"></div>
+    <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-title">Salary step-up → SIP step-up plan</div>
+  <div class="card">
+    <table class="alloc-table">
+      <thead><tr><th>Year</th><th>Age</th><th>CTC (LPA)</th><th>Event</th><th>Monthly SIP</th><th>Surplus</th></tr></thead>
+      <tbody id="salary-sip-table"></tbody>
+    </table>
+  </div>
+
+  <div style="font-size:10px;color:var(--text3);line-height:1.7;margin-top:16px;padding:12px;border:1px solid var(--border2);border-radius:6px">
+    ⚠ Projections are illustrative estimates based on assumed CAGR rates. Actual returns may vary. Not financial advice. Inflation-adjusted real returns will be lower. Tax on LTCG (equity 12.5% above ₹1.25L) not factored in. Consult a SEBI-registered financial advisor for personalised planning.
+  </div>
+
+</div>
+</div>
+
+<script>
+// ── TAB SWITCHING ──
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['career','investment'][i]===tab));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+  if(tab==='investment') setTimeout(recalc,50);
+}
+
+// ── SLIDER LABEL ──
+function updSlider(el,lblId,suffix){
+  document.getElementById(lblId).textContent=parseFloat(el.value).toFixed(el.step<1?1:0)+suffix;
+}
+
+// ── UTILS ──
+function inr(n){
+  if(n>=1e7) return '₹'+(n/1e7).toFixed(2)+' Cr';
+  if(n>=1e5) return '₹'+(n/1e5).toFixed(1)+' L';
+  return '₹'+Math.round(n).toLocaleString('en-IN');
+}
+function pct(v){return (v*100).toFixed(1)+'%'}
+function getV(id){return parseFloat(document.getElementById(id).value)||0}
+function getSl(id){return parseFloat(document.getElementById(id).value)||0}
+
+// ── HOLDINGS ──
+const holdings=[
+  {name:'US Stocks (Vanguard/Invesco/NVDA/AAPL)',val:43278,rateKey:'sl-us',color:'#58A6FF'},
+  {name:'Mutual Funds (ELSS + Index)',val:642986,rateKey:'sl-index',color:'#00D4AA'},
+  {name:'Indian Stocks (Direct)',val:335991,rateKey:'sl-indian',color:'#BC8CFF'},
+  {name:'EPF',val:781138,rateKey:'sl-epf',color:'#F0A500'},
+  {name:'SGB / Bonds (2 units)',val:72092,rateKey:'sl-gold',color:'#F85149'},
+];
+const totalExisting=holdings.reduce((s,h)=>s+h.val,0);
+
+// ── SIP ALLOCATION ──
+const sipAlloc=[
+  {name:'Nifty 50 Index Fund',pct:30,color:'#00D4AA'},
+  {name:'Nifty Midcap 150',pct:20,color:'#5DCAA5'},
+  {name:'S&P 500 Index (Motilal/Mirae)',pct:20,color:'#58A6FF'},
+  {name:'Small Cap Fund (Nippon/HDFC)',pct:15,color:'#BC8CFF'},
+  {name:'Nasdaq 100 Index',pct:10,color:'#85B7EB'},
+  {name:'GoldBees + ITC/Amara Raja',pct:5,color:'#F0A500'},
+];
+
+// ── SALARY PLAN ──
+const salaryPlan=[
+  {year:2026,age:31,ctc:40,event:'Current · GE Vernova',sip:50000},
+  {year:2027,age:32,ctc:48,event:'+20% GEV hike',sip:65000},
+  {year:2028,age:33,ctc:58,event:'Job switch / promo',sip:80000},
+  {year:2029,age:34,ctc:65,event:'+12% increment',sip:95000},
+  {year:2030,age:35,ctc:80,event:'Architect switch',sip:120000},
+  {year:2032,age:37,ctc:100,event:'₹1 Cr club 🎯',sip:160000},
+  {year:2035,age:40,ctc:140,event:'Director/VP level',sip:200000},
+  {year:2040,age:45,ctc:180,event:'Consulting / CTO',sip:250000},
+  {year:2046,age:51,ctc:0,event:'FIRE 🏁',sip:0},
+];
+
+// ── CHARTS ──
+let mainChart=null, holdingsChart=null, salaryChart=null;
+let chartView='both';
+
+function setView(v){
+  chartView=v;
+  document.querySelectorAll('.tog').forEach((t,i)=>t.classList.toggle('active',['both','sip','existing'][i]===v));
+  recalc();
+}
+
+function recalc(){
+  const inhand=getV('inp-inhand');
+  const expense=getV('inp-expense');
+  const baseSip=getV('inp-sip');
+  const stepup=getSl('inp-stepup')/100;
+  const years=getSl('sl-years');
+  const infRate=getSl('sl-inflation')/100;
+  const sipRate=getSl('sl-index')/100;
+
+  // CASHFLOW
+  const surplus=inhand-expense-baseSip;
+  const cfEl=document.getElementById('cashflow-display');
+  cfEl.innerHTML=`
+    <div class="flow-row flow-income"><span class="flow-label">Monthly in-hand</span><span class="flow-val" style="color:var(--teal)">${inr(inhand)}</span></div>
+    <div class="flow-row flow-expense"><span class="flow-label">Monthly expenses</span><span class="flow-val" style="color:var(--red)">− ${inr(expense)}</span></div>
+    <div class="flow-row flow-sip"><span class="flow-label">SIP investment</span><span class="flow-val" style="color:var(--blue)">− ${inr(baseSip)}</span></div>
+    <div class="flow-row ${surplus>=0?'flow-savings':'flow-expense'}"><span class="flow-label">Monthly surplus</span><span class="flow-val" style="color:${surplus>=0?'var(--amber)':'var(--red)'}">${surplus>=0?'+':''}${inr(surplus)}</span></div>
+    <div class="flow-row flow-surplus" style="margin-top:4px"><span class="flow-label" style="font-size:10px">Surplus can be invested in lump-sum or emergency fund</span><span class="flow-val" style="font-size:10px;color:var(--amber)">${inr(surplus*12)}/yr</span></div>
+  `;
+
+  // SIP ALLOC TABLE
+  const sipBody=document.getElementById('sip-alloc-body');
+  sipBody.innerHTML=sipAlloc.map(a=>{
+    const amt=Math.round(baseSip*a.pct/100);
+    return `<tr>
+      <td><span style="display:inline-block;width:7px;height:7px;border-radius:2px;background:${a.color};margin-right:6px;vertical-align:middle"></span>${a.name}</td>
+      <td style="font-family:var(--mono);color:${a.color}">${inr(amt)}</td>
+      <td style="font-family:var(--mono);color:var(--text2)">${a.pct}%</td>
+      <td><div class="bar-mini" style="width:${a.pct*2.5}px;background:${a.color};opacity:.7"></div></td>
+    </tr>`;
+  }).join('');
+
+  // HOLDINGS TABLE
+  const holdBody=document.getElementById('holdings-body');
+  const holdRates={};
+  holdings.forEach(h=>holdRates[h.rateKey]=getSl(h.rateKey)/100);
+  holdBody.innerHTML=holdings.map(h=>{
+    const r=holdRates[h.rateKey];
+    const fv=h.val*Math.pow(1+r,years);
+    return `<tr>
+      <td><span style="display:inline-block;width:7px;height:7px;border-radius:2px;background:${h.color};margin-right:6px;vertical-align:middle"></span>${h.name}</td>
+      <td style="font-family:var(--mono)">${inr(h.val)}</td>
+      <td style="font-family:var(--mono);color:${h.color}">${(r*100).toFixed(2)}%</td>
+      <td style="font-family:var(--mono);color:var(--teal)">${inr(fv)}</td>
+    </tr>`;
+  }).join('');
+
+  // CALCULATE PROJECTIONS
+  function calcExisting(y){
+    return holdings.reduce((s,h)=>s+h.val*Math.pow(1+holdRates[h.rateKey],y),0);
+  }
+  function calcSIP(y){
+    const mr=sipRate/12;
+    let corpus=0;
+    let currentSip=baseSip;
+    for(let yr=0;yr<y;yr++){
+      for(let m=0;m<12;m++) corpus=(corpus+currentSip)*(1+mr);
+      currentSip=currentSip*(1+stepup);
+    }
+    return corpus;
+  }
+  function calcSIPInvested(y){
+    let total=0,s=baseSip;
+    for(let yr=0;yr<y;yr++){total+=s*12;s=s*(1+stepup);}
+    return total;
+  }
+
+  const existFinal=calcExisting(years);
+  const sipFinal=calcSIP(years);
+  const sipInvested=calcSIPInvested(years);
+  const totalFinal=existFinal+sipFinal;
+
+  // METRICS
+  let finalVal=chartView==='both'?totalFinal:chartView==='sip'?sipFinal:existFinal;
+  let totalInv=chartView==='both'?totalExisting+sipInvested:chartView==='sip'?sipInvested:totalExisting;
+  // Real value adjusted for inflation
+  const realVal=finalVal/Math.pow(1+infRate,years);
+  document.getElementById('metrics-display').innerHTML=`
+    <div class="metric"><div class="metric-lbl">Current corpus</div><div class="metric-val" style="color:var(--text)">${inr(totalExisting)}</div><div class="metric-sub">All holdings today</div></div>
+    <div class="metric"><div class="metric-lbl">Total invested</div><div class="metric-val" style="color:var(--blue)">${inr(totalInv)}</div><div class="metric-sub">Principal over ${years} yrs</div></div>
+    <div class="metric"><div class="metric-lbl">Projected value</div><div class="metric-val" style="color:var(--teal)">${inr(finalVal)}</div><div class="metric-sub">At year ${years}</div></div>
+    <div class="metric"><div class="metric-lbl">Wealth created</div><div class="metric-val" style="color:var(--amber)">${inr(finalVal-totalInv)}</div><div class="metric-sub">Total gains</div></div>
+    <div class="metric"><div class="metric-lbl">Real value (inflation adj.)</div><div class="metric-val" style="color:var(--purple)">${inr(realVal)}</div><div class="metric-sub">In today's money</div></div>
+    <div class="metric"><div class="metric-lbl">FIRE age</div><div class="metric-val" style="color:var(--red)">51</div><div class="metric-sub">Based on ${years}yr horizon</div></div>
+  `;
+  document.getElementById('hdr-corpus').textContent=inr(totalExisting);
+
+  // MAIN CHART
+  const labels=[];
+  const totalData=[],sipData=[],existData=[];
+  for(let y=0;y<=years;y++){
+    labels.push(2026+y);
+    const e=calcExisting(y), s=calcSIP(y);
+    existData.push(Math.round(e));
+    sipData.push(Math.round(s));
+    totalData.push(Math.round(e+s));
+  }
+  const dsMap={
+    both:[
+      {label:'Total corpus',data:totalData,color:'#00D4AA',fill:true},
+      {label:'SIP corpus',data:sipData,color:'#58A6FF',fill:false,dash:[4,3]},
+      {label:'Existing holdings',data:existData,color:'#BC8CFF',fill:false,dash:[2,3]},
+    ],
+    sip:[{label:'SIP corpus',data:sipData,color:'#58A6FF',fill:true}],
+    existing:[{label:'Existing holdings',data:existData,color:'#BC8CFF',fill:true}],
+  };
+  const ds=dsMap[chartView].map(d=>({
+    label:d.label,data:d.data,
+    borderColor:d.color,backgroundColor:d.fill?d.color+'18':'transparent',
+    tension:.4,pointRadius:0,borderWidth:2,fill:d.fill,
+    borderDash:d.dash||[],
+  }));
+
+  document.getElementById('chart-legend').innerHTML=dsMap[chartView].map(d=>
+    `<span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:3px;background:${d.color};display:inline-block;border-radius:2px"></span>${d.label}</span>`
+  ).join('');
+
+  const chartCfg={type:'line',data:{labels,datasets:ds},options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+inr(ctx.raw)}}},
+    scales:{
+      x:{ticks:{font:{size:10},color:'#8B949E',maxTicksLimit:11},grid:{color:'rgba(255,255,255,.04)'},border:{color:'#30363D'}},
+      y:{ticks:{font:{size:10},color:'#8B949E',callback:v=>inr(v)},grid:{color:'rgba(255,255,255,.04)'},border:{color:'#30363D'}},
+    }
+  }};
+
+  if(mainChart) mainChart.destroy();
+  mainChart=new Chart(document.getElementById('mainChart'),chartCfg);
+
+  // HOLDINGS CHART
+  const hLabels=[];const hData=[];
+  for(let y=0;y<=years;y++){hLabels.push(2026+y);hData.push(Math.round(calcExisting(y)));}
+  if(holdingsChart) holdingsChart.destroy();
+  holdingsChart=new Chart(document.getElementById('holdingsChart'),{type:'line',data:{
+    labels:hLabels,
+    datasets:[{label:'Holdings',data:hData,borderColor:'#BC8CFF',backgroundColor:'rgba(188,140,255,.08)',tension:.4,pointRadius:0,borderWidth:2,fill:true}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+inr(ctx.raw)}}},
+    scales:{x:{ticks:{font:{size:9},color:'#8B949E',maxTicksLimit:6},grid:{color:'rgba(255,255,255,.04)'},border:{color:'#30363D'}},
+      y:{ticks:{font:{size:9},color:'#8B949E',callback:v=>inr(v)},grid:{color:'rgba(255,255,255,.04)'},border:{color:'#30363D'}}}}});
+
+  // SALARY-SIP TABLE
+  const ssBody=document.getElementById('salary-sip-table');
+  const inflation=getSl('sl-inflation')/100;
+  ssBody.innerHTML=salaryPlan.map(row=>{
+    const realInhand=row.ctc>0?Math.round((row.ctc*100000/12)*0.66):0;
+    const expInflated=row.ctc>0?Math.round(70000*Math.pow(1+inflation,row.year-2026)):0;
+    const surplus=row.ctc>0?realInhand-expInflated-row.sip:0;
+    const badge=row.year<=2027?'badge-now':row.year<=2030?'badge-next':'badge-future';
+    return `<tr>
+      <td style="font-family:var(--mono)">${row.year}</td>
+      <td>${row.age}</td>
+      <td style="font-family:var(--mono);color:var(--teal)">${row.ctc>0?'₹'+row.ctc+' L':'—'}</td>
+      <td><span class="phase-badge ${badge}">${row.event}</span></td>
+      <td style="font-family:var(--mono);color:var(--blue)">${row.sip>0?inr(row.sip):'—'}</td>
+      <td style="font-family:var(--mono);color:${surplus>0?'var(--amber)':'var(--text3)'}">${surplus>0?'+'+inr(surplus):'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── SALARY CHART (career tab) ──
+function buildSalaryChart(){
+  const ctx=document.getElementById('salaryChart');
+  if(!ctx) return;
+  salaryChart=new Chart(ctx,{type:'bar',
+    data:{labels:['2016','2018','2021','2023','2025','2026'],
+      datasets:[{label:'CTC (LPA)',data:[2.8,5,15,26,40,40],
+        backgroundColor:['#484F58','#00D4AA','#58A6FF','#BC8CFF','#F0A500','#00D4AA'],
+        borderRadius:4,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' ₹'+ctx.raw+' LPA'}}},
+      scales:{x:{ticks:{font:{size:10},color:'#8B949E'},grid:{display:false},border:{color:'#30363D'}},
+        y:{ticks:{font:{size:10},color:'#8B949E',callback:v=>'₹'+v+'L'},grid:{color:'rgba(255,255,255,.04)'},border:{color:'#30363D'}}}}
+  });
+}
+
+// ── SKILL BARS ──
+function buildSkillBars(){
+  const skills=[
+    {name:'React / Frontend',pct:88,color:'#00D4AA'},
+    {name:'Full Stack (Node/API)',pct:65,color:'#58A6FF'},
+    {name:'Infra / AWS / DevOps',pct:45,color:'#BC8CFF'},
+    {name:'System Design',pct:60,color:'#F0A500'},
+    {name:'Data / AI (MTech BITS)',pct:55,color:'#85B7EB'},
+    {name:'AI / GenAI Engineering',pct:20,color:'#F85149'},
+  ];
+  const el=document.getElementById('skill-bars');
+  el.innerHTML=skills.map(s=>`
+    <div class="skill-bar-row">
+      <span class="skill-name">${s.name}</span>
+      <div class="skill-track"><div class="skill-fill" style="width:${s.pct}%;background:${s.color}"></div></div>
+      <span class="skill-pct">${s.pct}%</span>
+    </div>
+  `).join('');
+}
+
+// ── INIT ──
+buildSkillBars();
+buildSalaryChart();
+recalc();
+</script>
+</body>
+</html>
